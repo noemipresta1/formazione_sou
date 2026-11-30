@@ -3,7 +3,7 @@ Vagrant.configure("2") do |config|
 config.vm.box = "debian/bookworm64"
 
 # Collega la porta 80 di Apache alla porta 8080 del Mac
-config.vm.network "forwarded_port", guest: 80, host: 8080, host_ip: "0.0.0.0" 
+config.vm.network "forwarded_port", guest: 80, host: 8080
 
 # Crea la cartella ./libri sul computer locale (per chiunque)
 Dir.mkdir("./libri") unless Dir.exist?("./libri")
