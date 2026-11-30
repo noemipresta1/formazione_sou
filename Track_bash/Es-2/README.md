@@ -9,3 +9,6 @@ Possiamo utilizzare il comando "ps -e" per visualizzare tutti i processi in esec
 <img width="327" height="71" alt="Es 2 track extra" src="https://github.com/user-attachments/assets/cbf4ea93-e18c-4aed-8403-da07fa9a2358" />
 
 
+***-e:*** every <br>
+
+***-l:*** lines
