@@ -1,6 +1,6 @@
 #!/bin/bash
 
-running=$ (uname -r | cut -d'-' -f1)  
+running=$(uname -r | cut -d'-' -f1)  
 
 #assegno alla variabile "running" la versione del kernel attualmente in esecuzione, tagliandola (a partire dal delimitatore "-") e tenendo soltanto il primo blocco dell'output.
 
