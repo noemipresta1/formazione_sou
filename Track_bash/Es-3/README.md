@@ -9,3 +9,12 @@
 
 * Con l'istruzione "if" confronto le due stringhe e se risultano uguali, chiedo di stampare a schermo "VERO", altrimenti "FALSO".
 
+```
+#!/bin/bash
+
+running=$(uname -r | cut -d'-' -f1)  
+nextboot=$(rpm -q kernel | cut -d'-'-f2 | sort -V I tail -n 1)
+if [ "$running" = "$nextboot" ]; then
+echo "VERO" else echo "FALSO"
+fi
+```
