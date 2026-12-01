@@ -67,7 +67,7 @@ Minelli
 
 
 
-$\color{red}{\text{Questa frase è rossa su GitHub}}$
+
 
 
 
