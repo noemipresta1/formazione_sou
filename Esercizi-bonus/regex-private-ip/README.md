@@ -19,8 +19,7 @@ Private IP address
 ```
 noemip@MBP-di-Noemi ~ % grep -E '10(\.(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])){2}\.(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])' regexx.txt
 
-Il mio indirizzo è 192.168.20.4 - sto provando a pingare il mailserver $\color{red}{\text{10.0.0.1}}$
-10.0.0.1 passando per il proxy 172.16.0.5. Il mio indirizzo pubblico è 51.34.2.28
+Il mio indirizzo è 192.168.20.4 - sto provando a pingare il mailserver $\color{red}{\text{10.0.0.1}}$ passando per il proxy 172.16.0.5. Il mio indirizzo pubblico è 51.34.2.28
 ```
 
 * Seconda regex per ***ip 172.16.0.0 - 172.31.255.255***
