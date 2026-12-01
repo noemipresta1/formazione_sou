@@ -67,7 +67,8 @@ Minelli
 
 
 
-$\color{#16a34a}{\text{Questa frase è verde}}$
+$\color{red}{\text{Questa frase è rossa su GitHub}}$
+
 
 
 
