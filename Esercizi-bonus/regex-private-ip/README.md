@@ -80,6 +80,8 @@ Per realizzarla ho scomposto la regex fissando i primi ottetti rispettivamente a
 `(\.(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9]))` Un punto seguito da un numero compreso tra 0 e 255. <br>
 `{2}` Ripete l'intero blocco per 2 volte.
 
+**Questa regex presenta però un limite, matcha anche dei falsi positivi perciò andiamo a formularne una che risolva questo problema:**
+
 # Regex con lookaround
 La regex matcha gli indirizzi IPv4 riservati alle reti private di tutti e tre i blocchi ma senza includere altre cifre precedenti o successive al risultato finale. <br>
 
