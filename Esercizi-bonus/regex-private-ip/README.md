@@ -62,7 +62,7 @@ La regex matcha tutti gli indirizzi IPv4 riservati alle reti private da ***192.1
 `(\.25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])` Un punto seguito da un numero compreso tra 0 e 255. <br>
 `{2}` Ripete l'intero blocco per 2 volte.
 
-# Regex finale
+# Quarta regex
 
 <pre>
 $ grep -E '(10(\.(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9]))|172(\.(1[6-9]|2[0-9]|3[0-1]))|192(\.168))(\.(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])){2}' regexx.txt
@@ -79,4 +79,13 @@ Per realizzarla ho scomposto la regex fissando i primi ottetti rispettivamente a
 * **Il 3°-4° ottetto** <br>
 `(\.(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9]))` Un punto seguito da un numero compreso tra 0 e 255. <br>
 `{2}` Ripete l'intero blocco per 2 volte.
-  
+
+# Regex con lookaround
+La regex matcha gli indirizzi IPv4 riservati alle reti private di tutti e tre i blocchi ma senza includere altre cifre precedenti o successive al risultato finale. <br>
+
+```
+(?<![0-9])(10(\.(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9]))|172(\.(1[6-9]|2[0-9]|3[0-1]))|192(\.168))(\.(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])){2}(?![0-9])
+```
+
+`(?<![0-9])` ***Lookbehind negativo*** trova X solo se non è preceduto da Y. <br>
+`(?![0-9])`  ***Lookahead negativo*** trova X solo se non è seguito da Y.
