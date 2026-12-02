@@ -36,7 +36,7 @@ $ grep -E '172\.(1[6-9]|2[0-9]|3[0-1])(\.(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?
 Il mio indirizzo è 192.168.20.4 - sto provando a pingare il mailserver 10.0.0.1 passando per il proxy <b><mark>172.16.0.5</mark></b> Il mio indirizzo pubblico è 51.34.2.28.
 </pre>
 
-La regex matcha tutti gli indirizzi IPv4 validi appartenenti alle reti private da ***172.16.0.0 a 172.31.255.255***
+La regex matcha tutti gli indirizzi IPv4 riservati alle reti private da ***172.16.0.0 a 172.31.255.255***
 * **Il 1° ottetto** è fisso a `172`; <br>
 `\.` Cerca il punto separatore. <br>
 * **Il 2° ottetto** <br>
@@ -53,7 +53,7 @@ $ grep -E '192\.(168)(\.(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])){2}' regex
 Il mio indirizzo è <b><mark>192.168.20.4</mark></b> - sto provando a pingare il mailserver 10.0.0.1 passando per il proxy 172.16.0.5 Il mio indirizzo pubblico è 51.34.2.28 
 </pre>
 
-La regex matcha tutti gli indirizzi IPv4 validi appartenenti alle reti private da ***192.168.0.0 a 192.168.255.255***
+La regex matcha tutti gli indirizzi IPv4 riservati alle reti private da ***192.168.0.0 a 192.168.255.255***
 * **Il 1° ottetto** è fisso a `192`; <br>
 `\.` Cerca il punto separatore. <br>
 * **Il 2° ottetto** <br>
@@ -69,7 +69,7 @@ $ grep -E '(10(\.(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9]))|172(\.(1[6-9]|2[
 Il mio indirizzo è <b><mark>192.168.20.4</mark></b> - sto provando a pingare il mailserver <b><mark>10.0.0.1</mark></b> passando per il proxy <b><mark>172.16.0.5</mark></b> Il mio indirizzo pubblico è 51.34.2.28
 </pre>
 
-La regex matcha gli indirizzi IPv4 validi appartenenti alle reti private di tutti e tre i blocchi. <br>
+La regex matcha gli indirizzi IPv4 riservati alle reti private di tutti e tre i blocchi. <br>
 Per realizzarla ho scomposto la regex fissando i primi ottetti rispettivamente a 10;172;192 seguiti dai loro rispettivi secondi ottetti, dunque:
 
 * **Il 1°-2° ottetto** <br>
