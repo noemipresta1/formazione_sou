@@ -10,12 +10,14 @@ end_port=$3
 
 #2.Check presenza argomenti
 #se un argomento su 3 manca, stampiamo le istruzioni e usciamo con errore (exit 1)
+
 if [ $# -ne 3 ]; then
     echo "Correggi: $0 <IP> <start port> <end port>"
     exit 1
 fi
 
 #3.Sanificazione IP
+
 if ! [[ $target =~ ^((25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.){3}(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])$ ]]; then
     echo "IP non valido."
    exit 1
@@ -23,6 +25,7 @@ fi
 
 #4.Sanificazione range di porte
 #controllo con una regex che start_port e end _port contengano solo cifre (0-9)
+
 if ! [[ "$start_port" =~ ^[0-9]+$ ]] || ! [[ "$end_port" =~ ^[0-9]+$ ]]; then
     echo "Attenzione: Le porte devono essere numeri interi positivi."
     exit 1
@@ -31,6 +34,7 @@ fi
 #controllo i limiti delle porte di rete (da 1 a 65535)
 #controllo che la porta iniziale non è  > di quella finale
 #-lt = less than | -gt = greater than
+
 if [ "$start_port" -lt 1 ] || [ "$end_port" -gt 65535 ] || [ "$start_port" -gt "$end_port" ]; then
     echo "Errore: Il range deve essere tra 1 e 65535 e la porta iniziale deve essere <= della finale."
     exit 1
