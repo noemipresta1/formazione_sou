@@ -8,7 +8,7 @@ target=$1
 start_port=$2
 end_port=$3
 
-#2.Check presenza argomenti
+#check presenza argomenti
 #se un argomento su 3 manca, stampiamo le istruzioni e usciamo con errore (exit 1)
 
 if [ $# -ne 3 ]; then
@@ -16,14 +16,14 @@ if [ $# -ne 3 ]; then
     exit 1
 fi
 
-#3.Sanificazione IP
+#sanificazione IP
 
 if ! [[ $target =~ ^((25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.){3}(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])$ ]]; then
     echo "IP non valido."
    exit 1
 fi
 
-#4.Sanificazione range di porte
+#sanificazione range di porte
 #controllo con una regex che start_port e end _port contengano solo cifre (0-9)
 
 if ! [[ "$start_port" =~ ^[0-9]+$ ]] || ! [[ "$end_port" =~ ^[0-9]+$ ]]; then
@@ -40,7 +40,7 @@ if [ "$start_port" -lt 1 ] || [ "$end_port" -gt 65535 ] || [ "$start_port" -gt "
     exit 1
 fi
 
-#5.Utilizzo il ciclo for per la scansiione
+#utilizzo il ciclo for per la scansiione
 #viene creata la variabile “porta” a cui viene dato il valore iniziale (start_port), si avvia un ciclo che parte da questa variabile e incrementa di 1 a ogni giro finché non raggiunge il valore di end_port.
 
 echo "Avvio scansione su $target dalla porta $start_port alla $end_port…" 
