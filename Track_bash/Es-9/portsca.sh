@@ -6,6 +6,7 @@ echo "Esempio: $0 192.168.1.1 20 80"
 echo "Opzioni: -h, --help  Ecco le istruzioni"
 }
 
+#controlla se il primo argomento passato allo script è una richiesta di aiuto
 if [[ "$1" == "-h" || "$1" == "--help" ]]; then
     usage
     exit 0
