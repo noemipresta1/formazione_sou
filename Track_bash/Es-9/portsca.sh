@@ -28,6 +28,8 @@ start_port=$2
 end_port=$3
 
 set -uo pipefail
+#-u (nounset): interrompe subito lo script se una variabile non è definita.
+#-o pipefail: in una pipeline fa in modo che se uno dei comandi nella catena dà errore e gli altri no, l'intero comando fallisce.
 
 #sanificazione IP
 
@@ -55,7 +57,7 @@ fi
 
 #utilizzo il ciclo for per la scansione
 
-for (( porta=start_port; p<=end_port; p++ )); do
+for (( porta=start_port; porta<=end_port; p++ )); do
     echo "$porta"
 done | xargs -P 50 -I {} bash -c '
     if nc -w 1 "$1" "$2" < /dev/null &> /dev/null; then
@@ -64,4 +66,8 @@ done | xargs -P 50 -I {} bash -c '
 ' _ "$target" {}
 exit 0
 
-
+#"$1": contiene "$target".
+#"$2": contiene il numero di porta corrente ({} diventa $2).
+#xargs: legge quei numeri di porta uno per uno (riga per riga) per eseguire il comando che segue.
+#-P 50: dice a xargs di lavorare in parallelo avviando fino a 50 processi insieme per ottimizzare i tempi.
+#bash -c ': avvia una nuova shell Bash dove esegue il codice che va da quell'apice fino a quello di chiusura.
