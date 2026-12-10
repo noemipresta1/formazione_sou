@@ -45,7 +45,7 @@ fi
 
 echo "Avvio scansione su $target dalla porta $start_port alla $end_port…" 
 for (( porta=start_port; porta<=end_port; porta++ )); do  
-    nc -w 1 "$target" "$porta" &>/dev/null
+    nc -w 1 "$target" "$porta" < /dev/null &>/dev/null
     if [ $? -eq 0 ]; then 
         echo "Porta $porta aperta" 
     fi
