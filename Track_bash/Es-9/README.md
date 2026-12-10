@@ -23,18 +23,17 @@ Senza questi controlli lo script potrebbe generare comportamenti imprevisti.
 * ***Per prima cosa controllo il numero di argomenti passati allo script***, ne richiede tre: <br>
 
 ```
-target=$1 
-start_port=$2 
-end_port=$3 
-```
-
-```
 if [ $# -ne 3 ]; then
    echo "Correggi: $0 <IP> <start_port> <end_port>"
    exit 1
 fi
 ```
-<br>
+
+```
+target=$1 
+start_port=$2 
+end_port=$3 
+```
 
 * ***Verifico che l'indirizzo IP sia valido:***
 ```
