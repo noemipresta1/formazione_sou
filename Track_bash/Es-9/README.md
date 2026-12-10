@@ -74,7 +74,7 @@ Viene creata la variabile “porta” a cui viene dato il valore iniziale (start
 echo "Avvio scansione su $target dalla porta $start port alla $end_port…"
 
 for (( porta=start_port; port<=end_port; porta++ )); do
-   nc -w 1 "$target" "$porta" &>/dev/null
+   nc -w 1 "$target" "$porta" < /dev/null &>/dev/null
    if [ $? -eq 0 ]; then
       echo "porta $porta aperta"
    fi
