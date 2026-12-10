@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+
+usage () {
+echo "Uso: $0 <target> <start_port> <end_port>"
+echo "Esempio: $0 192.168.1.1 20 80"
+echo "Opzioni: -h, --help  Ecco le istruzioni"
+}
+
+if [[ "$1" == "-h" || "$1" == "--help" ]]; then
+    usage
+    exit 0
+fi
+
+#check presenza argomenti
+#se un argomento su 3 manca, stampiamo le istruzioni e usciamo con errore (exit 1)
+
+if [ $# -ne 3 ]; then
+    usage
+    exit 1
+fi
+
+#raccolta argomenti
+#$0 è il nome dello script
+#$1, $2, $3 sono i primi tre parametri passati
+
+target=$1
+start_port=$2
+end_port=$3
+
+set -uo pipefail
+
+#sanificazione IP
+
+if ! [[ $target =~ ^((25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.){3}(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])$ ]]; then
+    echo "IP non valido."
+   exit 1
+fi
+
+#sanificazione range di porte
+#controllo con una regex che start_port e end _port contengano solo cifre (0-9)
+
+if ! [[ "$start_port” =~ ^[0-9]+$ ]] || ! [[ "$end_port” =~ ^[0-9]+$ ]]; then
+    echo "Attenzione: Le porte devono essere numeri interi positivi."
+    exit 1
+fi
+
+#controllo i limiti delle porte di rete (da 1 a 65535)
+#controllo che la porta iniziale non è  > di quella finale
+#-lt = less than | -gt = greater than
+
+if [ "$start_port" -lt 1 ] || [ "$end_port" -gt 65535 ] || [ "$start_port" -gt "$end_port" ]; then
+    echo "Errore: Il range deve essere tra 1 e 65535 e la porta iniziale deve essere <= della finale."
+    exit 1
+fi
+
+#utilizzo il ciclo for per la scansione
+
+for (( porta=start_port; p<=end_port; p++ )); do
+    echo "$porta"
+done | xargs -P 50 -I {} bash -c '
+    if nc -w 1 "$1" "$2" < /dev/null &> /dev/null; then
+        echo "Porta $2 APERTA"
+    fi
+' _ "$target" {}
+exit 0
+
+
