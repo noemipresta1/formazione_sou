@@ -10,7 +10,7 @@ Questo script in Bash emula un port scanner che utilizza il comando nc (Netcat) 
 Possiamo indicare i valori subito dopo il nome dello script, ad esempio:
 
 ```
-./portsc.sh 192.168.1.10 20 80
+./portsc.sh 192.168.3.99 20 80
 ```
 
 (Nel nostro caso possiamo inserire l'IP della VM target)
