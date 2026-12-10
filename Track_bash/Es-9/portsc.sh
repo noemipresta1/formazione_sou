@@ -45,7 +45,7 @@ fi
 
 echo "Avvio scansione su $target dalla porta $start_port alla $end_port…" 
 for (( porta=start_port; porta<=end_port; porta++ )); do  
-    nc -w 1 "$target" "$porta" </dev/null &>/dev/null
+    nc -w 1 "$target" "$porta" &>/dev/null
     if [ $? -eq 0 ]; then 
         echo "Porta $porta aperta" 
     fi
@@ -54,7 +54,6 @@ exit 0
 
 #nc tenta di aprire una connessione TCP verso l'IP o il dominio $target sulla porta corrente
 #-w 1: timeout di 1 secondo per non restare bloccati su porte filtrate 
-#< /dev/null: serve a chiudere l'input di nc, altrimenti nc resterebbe in attesa di input da tastiera
-#>/dev/null 2>&1: nasconde sia eventuali messaggi di risposta del server sia gli eventuali messaggi di errore di connessione
+#&>/dev/null: nasconde sia eventuali messaggi di risposta del server sia gli eventuali messaggi di errore di connessione
 #$? contiene il codice di uscita dell'ultimo comando eseguito (nc)
 #Se esce 0, la connessione è riuscita (porta aperta)
