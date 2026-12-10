@@ -1,13 +1,5 @@
 #!/usr/bin/env bash
 
-#1.Raccolta argomenti
-#$0 è il nome dello script
-#$1, $2, $3 sono i primi tre parametri passati
-
-target=$1
-start_port=$2
-end_port=$3
-
 #check presenza argomenti
 #se un argomento su 3 manca, stampiamo le istruzioni e usciamo con errore (exit 1)
 
@@ -15,6 +7,14 @@ if [ $# -ne 3 ]; then
     echo "Correggi: $0 <IP> <start port> <end port>"
     exit 1
 fi
+
+#raccolta argomenti
+#$0 è il nome dello script
+#$1, $2, $3 sono i primi tre parametri passati
+
+target=$1
+start_port=$2
+end_port=$3
 
 #sanificazione IP
 
