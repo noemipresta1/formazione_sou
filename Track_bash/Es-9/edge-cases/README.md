@@ -1,5 +1,5 @@
 
-## In questo script stiamo implementando delle utily necessarie a renderlo più sicuro ed efficiente nella sua eseguibilità:
+## In questo script stiamo implementando delle utility necessarie a renderlo più sicuro ed efficiente nella sua eseguibilità:
 
 * **Funzione `usage()`:** definisce il messaggio informativo con sintassi, esempio pratico e opzioni disponibili, utilizzando `$0` per mostrare dinamicamente il nome dello script.
 
