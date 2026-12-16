@@ -32,7 +32,7 @@ set -uo pipefail
 #-u (nounset): interrompe subito lo script se una variabile non è definita.
 #-o pipefail: in una pipeline fa in modo che se uno dei comandi nella catena dà errore e gli altri no, l'intero comando fallisce.
 
-#sanificazione IP
+#sanificazione IP e hostname
 
 if ! [[ $target =~ ^((25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.){3}(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])$ ]]; then
     echo "IP non valido."
@@ -42,7 +42,7 @@ fi
 #sanificazione range di porte
 #controllo con una regex che start_port e end _port contengano solo cifre (0-9)
 
-if ! [[ "$start_port” =~ ^[0-9]+$ ]] || ! [[ "$end_port” =~ ^[0-9]+$ ]]; then
+if ! [[ "$start_port" =~ ^[0-9]+$ ]] || ! [[ "$end_port" =~ ^[0-9]+$ ]]; then
     echo "Attenzione: Le porte devono essere numeri interi positivi."
     exit 1
 fi
@@ -58,13 +58,6 @@ fi
 
 #utilizzo il ciclo for per la scansione
 
-for (( porta=start_port; porta<=end_port; porta++ )); do
-    echo "$porta"
-done | xargs -P 50 -I {} bash -c '
-    if nc -w 1 "$1" "$2" < /dev/null &> /dev/null; then
-        echo "Porta $2 APERTA"
-    fi
-
 #"$1": contiene "$target".
 #"$2": Contiene la porta corrente.
 #xargs: legge i numeri di porta uno dopo l'altro per eseguire il comando che segue.
@@ -73,6 +66,13 @@ done | xargs -P 50 -I {} bash -c '
 #bash -c ': avvia una nuova shell Bash dove esegue il codice incluso nei due apici.
 #_ "$target" {}: passa gli argomenti $target e il numero di porta alla subshell lanciata da bash -c.
 
+for (( porta=start_port; porta<=end_port; porta++ )); do
+    echo "$porta"
+done | xargs -P 50 -I {} bash -c '
+    if nc -w 1 "$1" "$2" < /dev/null &> /dev/null; then
+        echo "Porta $2 APERTA"
+    fi
+    
 ' _ "$target" {}
 
 # _ ($0). È un segnaposto che rappresenta il nome dello script;
