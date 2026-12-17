@@ -38,4 +38,4 @@ done | xargs -P 50 -I {} bash -c '
 ' _ "$target" {}
 
 exit 0
-`
+```
