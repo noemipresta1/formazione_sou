@@ -41,6 +41,7 @@ fi
 
 #sanificazione range di porte
 #controllo con una regex che start_port e end _port contengano solo cifre (0-9)
+#ma controllo anche che le porte non inizino con la cifra 0
 
 if ! [[ "$start_port" =~ ^[1-9][0-9]*$ ]] || ! [[ "$end_port" =~ ^[1-9][0-9]*$ ]]; then
     echo "Attenzione: Le porte devono essere numeri interi positivi."
