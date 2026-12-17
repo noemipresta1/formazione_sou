@@ -25,6 +25,11 @@ fi
 * **`-u` (`nounset`):** interrompe lo script se si utilizza una variabile non definita o vuota.
 * **`-o pipefail`:** Una pipeline restituisce un codice di errore se uno qualsiasi dei comandi concatenati fallisce.
 
+* **Sanificazione target: aggiunta regex per matchare anche hostname con (lettere e opzionalmente uno o due punti).** <br>
+`"$target" =~ ^[a-z]+(\.[a-z]+){0,2}$`
+
+* **Sanificazione range porte: modificata regex affinché venga esclusa un'ipotetica cifra 0 iniziale.** <br>
+* `^[1-9][0-9]*$`
 
 * **Esecuzione parallela (`xargs -P`)** Invece di testare una porta alla volta, lo script utilizza **`xargs -P 50`** per avviare **50 processi in parallelo**. Questo permette di ridurre i tempi di scansione.
 
