@@ -19,7 +19,7 @@ Vagrant.configure("2") do |config|
 # Immagine di base per entrambi i nodi
   config.vm.box = "ubuntu/jammy64"
   config.vm.provision "docker"
-config.vm.provision "shell", inline: "docker run -d --name container-pingpong -$
+config.vm.provision "shell", inline: "docker run -d --name container-pingpong -p 8080:80 ealen/echo-server
 
 # Creazione nodo 1
   config.vm.define "nodo1" do |nodo1|
