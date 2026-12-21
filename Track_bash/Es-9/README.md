@@ -2,11 +2,11 @@
 
 # In questa cartella ho raccolto l'esercizio 9 della track extra bash.
 
-* ***Esercizio n.9:*** 
+***Esercizio n.9:*** 
 
 Questo script in Bash emula un port scanner che utilizza il comando nc (Netcat) per testare porte e connessioni, eseguendo la scansione di un range di porte e mostrando quali di queste sono aperte.
 
-* **Funzione `usage()`:** fornisce un esempio pratico e le opzioni disponibili.
+***Funzione `usage()`:*** fornisce un esempio pratico e le opzioni disponibili.
 
 ```
 usage () {
@@ -18,7 +18,7 @@ echo "Opzioni: -h, --help  Ecco le istruzioni"
 
 ```
 
-* **`-h` / `--help`:** lanciando lo script seguito dalla richiesta di aiuto da parte dell'utente (-h o --help), viene richiamata la funzione usage che stampa a schermo le info contenute a supporto.
+**`-h` / `--help`:** lanciando lo script seguito dalla richiesta di aiuto da parte dell'utente (-h o --help), viene richiamata la funzione usage che stampa a schermo le info contenute a supporto.
 
 ```
 if [[ "$1" == "-h" || "$1" == "--help" ]]; then
@@ -38,7 +38,7 @@ La sanificazione dell'input consiste nel verificare che i dati inseriti dall'ute
 Senza questi controlli lo script potrebbe generare comportamenti imprevisti.
 
 ## Svolgimento
-* ***Per prima cosa controllo il numero di argomenti passati allo script***, ne richiede tre: <br>
+***controllo il numero di argomenti passati allo script***, ne richiede tre: <br>
 
 ```
 if [ $# -ne 3 ]; then
@@ -53,12 +53,12 @@ start_port=$2
 end_port=$3 
 ```
 
-* **Controllo degli errori (`set -uo pipefail`)** In questo modo viene attivata la modalità di Bash che previene comportamenti imprevisti e gestisce gli *edge case*:
+***Controllo degli errori (`set -uo pipefail`)*** In questo modo viene attivata la modalità di Bash che previene comportamenti imprevisti e gestisce gli *edge case*:
 * **`-u` (`nounset`):** interrompe lo script se si utilizza una variabile non definita o vuota.
 * **`-o pipefail`:** Una pipeline restituisce un codice di errore se uno qualsiasi dei comandi concatenati fallisce.
 
 
-* ***Verifico che l'indirizzo IP o l'hostname (lettere e opzionalmente uno o due punti) sia valido:***
+***Verifico che l'indirizzo IP o l'hostname sia valido***
 ```
 if ! [[ "$target" =~ ^((25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.){3}(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])$ ]] || ! [[ "$target" =~ ^[a-z]+(\.[a-z]+){0,2}$ ]]; then
    echo "target non valido."
@@ -67,9 +67,28 @@ fi
 ```
 <br>
 
-* ***Verifico il range di porte***
+***se $target non è un IP, verifico che il nome sia risolvibile***
 
-1. Controllo che la porta iniziale e la porta finale contengano solo cifre e che la prima cifra non sia 0:
+```
+if ! [[ "$target" =~ ^((25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.){3}(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])$ ]]; then
+    if ! getent ahosts "$target" > /dev/null 2>&1; then
+        echo "Errore: host '$target' non risolvibile."
+    exit 1
+    fi
+fi
+```
+
+***se IP spento, irraggiungibile o filtrato***
+
+```
+if ! ping -c 1 -W 1 "$target" > /dev/null 2>&1; then
+    echo "Attenzione: host '$target' irraggiungibile."
+    exit 1
+fi
+```
+***Verifico il range di porte***
+
+* Controllo che la porta iniziale e la porta finale contengano solo cifre e che la prima cifra non sia 0:
 
 ```
 if ! [[ "$start_port" =~ ^[1-9][0-9]*$ ]] || ! [[ "$end_port" =~ ^[1-9][0-9]*$ ]]; then
@@ -79,8 +98,8 @@ fi
 ```
 <br>
 
-2. Controllo i limiti delle porte di rete (da 1 a 65535). <br>
-3. Controllo che la porta iniziale non sia > di quella finale. <br>
+* Controllo i limiti delle porte di rete (da 1 a 65535). <br>
+* Controllo che la porta iniziale non sia > di quella finale. <br>
 ```
 if [ "$start_port" -lt 1 ] || [ "$end_port" -gt 65535 ] || [ "$start_port" -gt "$end_port" ]; then
    echo "Errore: Il range deve essere tra 1 e 65535 e la porta iniziale deve essere <= della finale."
@@ -88,7 +107,7 @@ if [ "$start_port" -lt 1 ] || [ "$end_port" -gt 65535 ] || [ "$start_port" -gt "
 fi
 ```
 
-* ***Parte il ciclo for con comando nc per la scansione***
+***Parte il ciclo for con comando nc per la scansione***
   
 Viene creata la variabile “porta” a cui viene dato il valore iniziale (start port), si avvia un ciclo che parte da questa variabile e incrementa di 1 a ogni giro finché non raggiunge il valore di end port.
 * **Esecuzione parallela (`xargs -P`)** Invece di testare una porta alla volta, lo script utilizza **`xargs -P 50`** per avviare **50 processi in parallelo**. Questo permette di ridurre i tempi di scansione.
