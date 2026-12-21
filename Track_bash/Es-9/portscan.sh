@@ -75,7 +75,7 @@ done | xargs -P 50 -I {} bash -c '
     ' _ "$target" {}
 exit 0
 
-
+#-G 1: timeout di connessione di nc su macOS.
 #xargs: legge i numeri di porta uno dopo l'altro per eseguire il comando che segue.
 #-P 50: dice a xargs di lavorare in parallelo avviando fino a 50 processi insieme per ottimizzare i tempi.
 #-I {} definisce un segnaposto (placeholder) che viene sostituito con ogni input ricevuto dal ciclo.
