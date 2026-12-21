@@ -1,10 +1,22 @@
 #!/usr/bin/env bash
 
+usage () {
+echo "Uso: $0 <target> <start_port> <end_port>"
+echo "Esempio: $0 192.168.1.1 20 80"
+echo "Opzioni: -h, --help  Ecco le istruzioni"
+}
+
+#controlla se il primo argomento passato allo script è una richiesta di aiuto
+if [[ "$1" == "-h" || "$1" == "--help" ]]; then
+    usage
+    exit 0
+fi
+
 #check presenza argomenti
 #se un argomento su 3 manca, stampiamo le istruzioni e usciamo con errore (exit 1)
 
 if [ $# -ne 3 ]; then
-    echo "Correggi: $0 <IP> <start port> <end port>"
+    usage
     exit 1
 fi
 
@@ -16,17 +28,22 @@ target=$1
 start_port=$2
 end_port=$3
 
-#sanificazione IP
+set -uo pipefail
+#-u (nounset): interrompe subito lo script se una variabile non è definita.
+#-o pipefail: in una pipeline fa in modo che se uno dei comandi nella catena dà errore e gli altri no, l'intero comando fallisce.
 
-if ! [[ $target =~ ^((25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.){3}(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])$ ]]; then
-    echo "IP non valido."
+#sanificazione IP e hostname
+
+if ! [[ "$target" =~ ^((25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.){3}(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])$ || "$target" =~ ^[a-z]+(\.[a-z]+){0,2}$ ]]; then
+    echo "target non valido."
    exit 1
 fi
 
 #sanificazione range di porte
 #controllo con una regex che start_port e end _port contengano solo cifre (0-9)
+#ma controllo anche che le porte non inizino con la cifra 0
 
-if ! [[ "$start_port" =~ ^[0-9]+$ ]] || ! [[ "$end_port" =~ ^[0-9]+$ ]]; then
+if ! [[ "$start_port" =~ ^[1-9][0-9]*$ ]] || ! [[ "$end_port" =~ ^[1-9][0-9]*$ ]]; then
     echo "Attenzione: Le porte devono essere numeri interi positivi."
     exit 1
 fi
@@ -40,20 +57,27 @@ if [ "$start_port" -lt 1 ] || [ "$end_port" -gt 65535 ] || [ "$start_port" -gt "
     exit 1
 fi
 
-#utilizzo il ciclo for per la scansiione
-#viene creata la variabile “porta” a cui viene dato il valore iniziale (start_port), si avvia un ciclo che parte da questa variabile e incrementa di 1 a ogni giro finché non raggiunge il valore di end_port.
+#utilizzo il ciclo for per la scansione
 
-echo "Avvio scansione su $target dalla porta $start_port alla $end_port…" 
-for (( porta=start_port; porta<=end_port; porta++ )); do  
-    nc -w 1 "$target" "$porta" < /dev/null &>/dev/null
-    if [ $? -eq 0 ]; then 
-        echo "Porta $porta aperta" 
+#"$1": contiene "$target".
+#"$2": Contiene la porta corrente.
+#xargs: legge i numeri di porta uno dopo l'altro per eseguire il comando che segue.
+#-P 50: dice a xargs di lavorare in parallelo avviando fino a 50 processi insieme per ottimizzare i tempi.
+#-I {} definisce un segnaposto (placeholder) che viene sostituito con ogni input ricevuto dal ciclo.
+#bash -c ': avvia una nuova shell Bash dove esegue il codice incluso nei due apici.
+#_ "$target" {}: passa gli argomenti $target e il numero di porta alla subshell lanciata da bash -c.
+
+for (( porta=start_port; porta<=end_port; porta++ )); do
+    echo "$porta"
+done | xargs -P 50 -I {} bash -c '
+    if nc -w 1 "$1" "$2" < /dev/null &> /dev/null; then
+        echo "Porta $2 APERTA"
     fi
-done
-exit 0
+    
+' _ "$target" {}
 
-#nc tenta di aprire una connessione TCP verso l'IP o il dominio $target sulla porta corrente
-#-w 1: timeout di 1 secondo per non restare bloccati su porte filtrate 
-#&>/dev/null: nasconde sia eventuali messaggi di risposta del server sia gli eventuali messaggi di errore di connessione
-#$? contiene il codice di uscita dell'ultimo comando eseguito (nc)
-#Se esce 0, la connessione è riuscita (porta aperta)
+# _ ($0). È un segnaposto che rappresenta il nome dello script;
+# "$target" ($1). Passa l'indirizzo IP o l'hostname dentro la subshell.
+# {} (diventa $2). È il segnaposto di xargs -I {} che viene sostituito con ogni numero di porta corrente.
+
+exit 0
