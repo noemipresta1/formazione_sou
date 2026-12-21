@@ -30,10 +30,8 @@ fi
 Possiamo indicare i valori subito dopo il nome dello script, ad esempio:
 
 ```
-./portsc.sh 192.168.3.99 20 80
+./portscan.sh 192.168.3.99 20 80
 ```
-
-(Nel nostro caso possiamo inserire l'IP della VM target)
 
 ## Sanificazione 
 La sanificazione dell'input consiste nel verificare che i dati inseriti dall'utente siano sicuri e corretti prima di lanciare lo script, così da interromperne l'esecuzione se i dati non sono validi.
