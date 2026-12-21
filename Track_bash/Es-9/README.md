@@ -12,6 +12,7 @@ Questo script in Bash emula un port scanner che utilizza il comando nc (Netcat) 
 usage () {
 echo "Uso: $0 <target> <start_port> <end_port>"
 echo "Esempio: $0 192.168.1.1 20 80"
+echo "Esempio2: $0 localhost.localdomain 20 80"
 echo "Opzioni: -h, --help  Ecco le istruzioni"
 }
 
