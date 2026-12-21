@@ -36,7 +36,7 @@ set -uo pipefail
 #sanificazione IP e hostname
 
 if ! [[ "$target" =~ ^((25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.){3}(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])$ || "$target" =~ ^[a-z]+(\.[a-z]+){0,2}$ ]]; then
-   echo "Attenzione: target (ip o hostname) non valido"
+   echo "Attenzione: target inserito (ip o hostname) non valido"
    usage
    exit 1
 fi
