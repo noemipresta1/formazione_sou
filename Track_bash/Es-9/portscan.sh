@@ -11,7 +11,8 @@ echo "Esempio target1: $0 192.168.1.1 20 80"
 echo "Esempio target2: $0 localhost.localdomain 20 80"
 }
 
-#controlla se $1 è -h o --help, usando ${1:-} per evitare errori con set -u se $1 non è passato
+# Se $1 è -h o --help mostra le istruzioni ed esce.
+# ${1:-} restituisce stringa vuota se $1 non è passato, evitando l'errore di set -u.
 if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
     usage
     exit 0
