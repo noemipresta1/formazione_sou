@@ -11,7 +11,7 @@ echo "Esempio target1: $0 192.168.1.1 20 80"
 echo "Esempio target2: $0 localhost.localdomain 20 80"
 }
 
-#controlla se il primo argomento passato allo script è una richiesta di aiuto
+#controlla se il primo argomento passato allo script è variabile non definita o vuota
 if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
     usage
     exit 0
