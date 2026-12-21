@@ -8,7 +8,6 @@ Tutte le modifiche che riguardano il file `portscan.sh` sono documentate qui.
 - Funzione usage con opzioni `-h`/`--help`
 - Scansione parallela delle porte con `xargs -P`
 - Implementazione target (aggiunta hostname)
-- Controllo risoluzione host con `getent ahosts "$1"` per intercettare nomi inesistenti (es. `miao.bau`)
 - Controllo raggiungibilità con `ping -c 1 -W 1 "$1"` e messaggio `Attenzione: host '$1' irraggiungibile`
 - Controllo degli errori con `set -uo pipefail` per gestire gli edge case
 
