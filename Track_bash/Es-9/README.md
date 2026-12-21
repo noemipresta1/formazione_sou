@@ -6,6 +6,25 @@
 
 Questo script in Bash emula un port scanner che utilizza il comando nc (Netcat) per testare porte e connessioni, eseguendo la scansione di un range di porte e mostrando quali di queste sono aperte.
 
+* **Funzione `usage()`:** fornisce un esempio pratico e le opzioni disponibili.
+
+```
+usage () {
+echo "Uso: $0 <target> <start_port> <end_port>"
+echo "Esempio: $0 192.168.1.1 20 80"
+echo "Opzioni: -h, --help  Ecco le istruzioni"
+}
+
+```
+
+* **`-h` / `--help`:** lanciando lo script seguito dalla richiesta di aiuto da parte dell'utente (-h o --help), viene richiamata la funzione usage che stampa a schermo le info contenute a supporto.
+
+```
+if [[ "$1" == "-h" || "$1" == "--help" ]]; then
+    usage
+    exit 0
+fi
+```
 ## Customizzazione
 Possiamo indicare i valori subito dopo il nome dello script, ad esempio:
 
@@ -35,10 +54,15 @@ start_port=$2
 end_port=$3 
 ```
 
-* ***Verifico che l'indirizzo IP sia valido:***
+* **Controllo degli errori (`set -uo pipefail`)** In questo modo viene attivata la modalità di Bash che previene comportamenti imprevisti e gestisce gli *edge case*:
+* **`-u` (`nounset`):** interrompe lo script se si utilizza una variabile non definita o vuota.
+* **`-o pipefail`:** Una pipeline restituisce un codice di errore se uno qualsiasi dei comandi concatenati fallisce.
+
+
+* ***Verifico che l'indirizzo IP o l'hostname (lettere e opzionalmente uno o due punti) sia valido:***
 ```
-if ! [[ "$target" =~ ^((25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.){3}(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])$ ]]; then
-   echo "IP non valido."
+if ! [[ "$target" =~ ^((25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.){3}(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])$ ]] || ! [[ "$target" =~ ^[a-z]+(\.[a-z]+){0,2}$ ]]; then
+   echo "target non valido."
    exit 1
 fi
 ```
@@ -46,10 +70,10 @@ fi
 
 * ***Verifico il range di porte***
 
-1. Controllo che la porta iniziale e la porta finale contengano solo cifre:
+1. Controllo che la porta iniziale e la porta finale contengano solo cifre e che la prima cifra non sia 0:
 
 ```
-if ! [[ "$start_port" =~ ^[0-9]+$ ]] || ! [[ "$end_port" =~ ^[0-9]+$ ]]; then
+if ! [[ "$start_port" =~ ^[1-9][0-9]*$ ]] || ! [[ "$end_port" =~ ^[1-9][0-9]*$ ]]; then
    echo "Attenzione: Le porte devono essere numeri."
    exit 1
 fi 
@@ -68,17 +92,18 @@ fi
 * ***Parte il ciclo for con comando nc per la scansione***
   
 Viene creata la variabile “porta” a cui viene dato il valore iniziale (start port), si avvia un ciclo che parte da questa variabile e incrementa di 1 a ogni giro finché non raggiunge il valore di end port.
-
+* **Esecuzione parallela (`xargs -P`)** Invece di testare una porta alla volta, lo script utilizza **`xargs -P 50`** per avviare **50 processi in parallelo**. Questo permette di ridurre i tempi di scansione.
 
 ```
-echo "Avvio scansione su $target dalla porta $start port alla $end_port…"
+echo "Avvio scansione su $target dalla porta $start_port alla $end_port…"`
+for (( p=start_port; p<=end_port; p++ )); do
+    echo "$porta"
+done | xargs -P 50 -I {} bash -c '
+    if nc -w 1 "$1" "$2" < /dev/null &> /dev/null; then
+        echo "Porta $2 APERTA"
+    fi
+' _ "$target" {}
 
-for (( porta=start_port; port<=end_port; porta++ )); do
-   nc -w 1 "$target" "$porta" < /dev/null &>/dev/null
-   if [ $? -eq 0 ]; then
-      echo "porta $porta aperta"
-   fi
-done
 exit 0
 ```
 
@@ -86,4 +111,9 @@ exit 0
 ***-w 1***: timeout di 1 secondo per non restare bloccati su porte filtrate.<br>
 ***&>/dev/null***: nasconde sia eventuali messaggi di risposta del server sia gli eventuali messaggi di errore di connessione. <br>
 ***$?*** contiene il codice di uscita dell'ultimo comando eseguito (nc). <br>
-Se esce ***0***, la connessione è riuscita (porta aperta). 
+Se esce ***0***, la connessione è riuscita (porta aperta). <br>
+**_ ($0)**. È un segnaposto che rappresenta il nome dello script; <br>
+**"$target"** (**$1**). Passa l'indirizzo IP o l'hostname dentro la subshell. <br>
+**{}** (diventa **$2**). È il segnaposto di xargs -I {} che viene sostituito con ogni numero di porta corrente.
+
+
