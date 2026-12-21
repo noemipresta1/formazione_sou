@@ -11,7 +11,7 @@ echo "Esempio target1: $0 192.168.1.1 20 80"
 echo "Esempio target2: $0 localhost.localdomain 20 80"
 }
 
-#controlla se il primo argomento passato allo script è variabile non definita o vuota
+#controlla se $1 è -h o --help, usando ${1:-} per evitare errori con set -u se $1 non è passato
 if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
     usage
     exit 0
@@ -25,46 +25,43 @@ if [ $# -ne 3 ]; then
     exit 1
 fi
 
-#raccolta argomenti
-#$0 è il nome dello script
-#$1, $2, $3 sono i primi tre parametri passati
-
-target=$1
-start_port=$2
-end_port=$3
-
+#check
 #sanificazione IP e hostname
 
-if ! [[ "$target" =~ ^((25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.){3}(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])$ || "$target" =~ ^[a-z]+(\.[a-z]+){0,2}$ ]]; then
+if ! [[ "$1" =~ ^((25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.){3}(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])$ || "$1" =~ ^[a-z]+(\.[a-z]+){0,2}$ ]]; then
    echo "Attenzione: target inserito (ip o hostname) non valido"
    usage
    exit 1
 fi
 
-#check se IP o hostname irraggiungibili
+#se IP o hostname irraggiungibili
 
-if ! ping -c 1 -W 1 "$target" > /dev/null 2>&1; then
-    echo "Attenzione: host '$target' irraggiungibile."
+if ! ping -c 1 -W 1 "$1" > /dev/null 2>&1; then
+    echo "Attenzione: host '$1' irraggiungibile."
     exit 1
 fi
 
 #sanificazione range di porte
-#controllo con una regex che start_port e end _port contengano solo cifre (0-9)
+#controllo con una regex che $2 e $3 contengano solo cifre (0-9)
 #controllo anche che le porte non inizino con la cifra 0
 
-if ! [[ "$start_port" =~ ^[1-9][0-9]*$ ]] || ! [[ "$end_port" =~ ^[1-9][0-9]*$ ]]; then
+if ! [[ "$2" =~ ^[1-9][0-9]*$ ]] || ! [[ "$3" =~ ^[1-9][0-9]*$ ]]; then
     echo "Attenzione: Le porte devono essere numeri interi positivi e la prima cifra ≠ da 0."
     exit 1
 fi
 
 #controllo i limiti delle porte di rete (da 1 a 65535)
-#controllo che la porta iniziale non è  > di quella finale
+#controllo che $2 non è  > di $3
 #-lt = less than | -gt = greater than
 
-if [ "$start_port" -lt 1 ] || [ "$end_port" -gt 65535 ] || [ "$start_port" -gt "$end_port" ]; then
+if [ "$2" -lt 1 ] || [ "$3" -gt 65535 ] || [ "$2" -gt "$3" ]; then
     echo "Errore: Il range deve essere tra 1 e 65535 e la porta iniziale deve essere <= della finale."
     exit 1
 fi
+
+target=$1
+start_port=$2
+end_port=$3
 
 #utilizzo il ciclo for per la scansione
 
