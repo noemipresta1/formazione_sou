@@ -67,18 +67,7 @@ fi
 ```
 <br>
 
-***se $target non è un IP, verifico che il nome sia risolvibile***
-
-```
-if ! [[ "$target" =~ ^((25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.){3}(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])$ ]]; then
-    if ! getent ahosts "$target" > /dev/null 2>&1; then
-        echo "Errore: host '$target' non risolvibile."
-    exit 1
-    fi
-fi
-```
-
-***se IP spento, irraggiungibile o filtrato***
+***se IP o hostname irraggiungibili***
 
 ```
 if ! ping -c 1 -W 1 "$target" > /dev/null 2>&1; then
