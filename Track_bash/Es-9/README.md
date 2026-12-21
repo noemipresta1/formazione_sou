@@ -106,13 +106,14 @@ echo "Avvio scansione su $target dalla porta $start_port alla $end_port…"`
 for (( p=start_port; p<=end_port; p++ )); do
     echo "$porta"
 done | xargs -P 50 -I {} bash -c '
-    if nc -w 1 "$1" "$2" < /dev/null &> /dev/null; then
+    if nc -w 1 "$1" "$2" < /dev/null &> /dev/null; then 
         echo "Porta $2 APERTA"
     fi
 ' _ "$target" {}
 
 exit 0
 ```
+`if nc -G 1 "$1" "$2" < /dev/null &> /dev/null; then #timeout di connessione di nc su macOS.` 
 
 ***nc*** tenta di aprire una connessione TCP verso l'IP sulla porta corrente. <br>
 ***-w 1***: timeout di 1 secondo per non restare bloccati su porte filtrate.<br>
