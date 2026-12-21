@@ -2,7 +2,8 @@
 
 usage () {
 echo "Uso: $0 <target> <start_port> <end_port>"
-echo "Esempio: $0 192.168.1.1 20 80"
+echo "Esempio1: $0 192.168.1.1 20 80"
+echo "Esempio2: $0 localhost.localdomain 20 80"
 echo "Opzioni: -h, --help  Ecco le istruzioni"
 }
 
@@ -35,7 +36,7 @@ set -uo pipefail
 #sanificazione IP e hostname
 
 if ! [[ "$target" =~ ^((25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.){3}(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])$ || "$target" =~ ^[a-z]+(\.[a-z]+){0,2}$ ]]; then
-    echo "target non valido."
+   usage
    exit 1
 fi
 
@@ -44,7 +45,7 @@ fi
 #ma controllo anche che le porte non inizino con la cifra 0
 
 if ! [[ "$start_port" =~ ^[1-9][0-9]*$ ]] || ! [[ "$end_port" =~ ^[1-9][0-9]*$ ]]; then
-    echo "Attenzione: Le porte devono essere numeri interi positivi."
+    echo "Attenzione: Le porte devono essere numeri interi positivi e la prima cifra ≠ da 0."
     exit 1
 fi
 
