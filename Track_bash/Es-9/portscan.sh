@@ -41,6 +41,22 @@ if ! [[ "$target" =~ ^((25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.){3}(25[0-5]
    exit 1
 fi
 
+#check se $target non è un IP, verifica che il nome sia risolvibile
+
+if ! [[ "$1" =~ ^((25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.){3}(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])$ ]]; then
+    if ! getent ahosts "$1" > /dev/null 2>&1; then
+        echo "Errore: host '$1' non risolvibile."
+    exit 1
+    fi
+fi
+
+#check se IP spento, irraggiungibile o filtrato
+
+if ! ping -c 1 -W 1 "$1" > /dev/null 2>&1; then
+    echo "Attenzione: host '$1' irraggiungibile."
+    exit 1
+fi
+
 #sanificazione range di porte
 #controllo con una regex che start_port e end _port contengano solo cifre (0-9)
 #controllo anche che le porte non inizino con la cifra 0
