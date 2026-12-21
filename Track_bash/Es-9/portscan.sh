@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 
 usage () {
-echo "Uso: $0 <target> <start_port> <end_port>"
-echo "Esempio1: $0 192.168.1.1 20 80"
-echo "Esempio2: $0 localhost.localdomain 20 80"
+echo "Usare: $0 <target> <start_port> <end_port>"
+echo "Esempio target1: $0 192.168.1.1 20 80"
+echo "Esempio target2: $0 localhost.localdomain 20 80"
 echo "Opzioni: -h, --help  Ecco le istruzioni"
 }
 
@@ -36,6 +36,7 @@ set -uo pipefail
 #sanificazione IP e hostname
 
 if ! [[ "$target" =~ ^((25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.){3}(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])$ || "$target" =~ ^[a-z]+(\.[a-z]+){0,2}$ ]]; then
+   echo "Attenzione: target (ip o hostname) non valido"
    usage
    exit 1
 fi
