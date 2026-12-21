@@ -1,5 +1,9 @@
 #!/usr/bin/env bash
 
+set -uo pipefail
+#-u (nounset): interrompe subito lo script se una variabile non è definita.
+#-o pipefail: in una pipeline fa in modo che se uno dei comandi nella catena dà errore e gli altri no, l'intero comando fallisce.
+
 usage () {
 echo "Opzioni: -h, --help  Ecco le istruzioni"
 echo "Usare: $0 <target> <start_port> <end_port>"
@@ -8,7 +12,7 @@ echo "Esempio target2: $0 localhost.localdomain 20 80"
 }
 
 #controlla se il primo argomento passato allo script è una richiesta di aiuto
-if [[ "$1" == "-h" || "$1" == "--help" ]]; then
+if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
     usage
     exit 0
 fi
@@ -28,10 +32,6 @@ fi
 target=$1
 start_port=$2
 end_port=$3
-
-set -uo pipefail
-#-u (nounset): interrompe subito lo script se una variabile non è definita.
-#-o pipefail: in una pipeline fa in modo che se uno dei comandi nella catena dà errore e gli altri no, l'intero comando fallisce.
 
 #sanificazione IP e hostname
 
