@@ -18,10 +18,10 @@ echo "Opzioni: -h, --help  Ecco le istruzioni"
 
 ```
 
-**`-h` / `--help`:** lanciando lo script seguito dalla richiesta di aiuto da parte dell'utente (-h o --help), viene richiamata la funzione usage che stampa a schermo le info contenute a supporto.
-
+**-h / --help:** lanciando lo script seguito dalla richiesta di aiuto da parte dell'utente (-h o --help), viene richiamata la funzione usage che stampa a schermo le info contenute a supporto. <br>
+**"${1:-}"** legge il primo argomento passato allo script e se la variabile non esiste oppure è vuota, usa ciò che viene dopo.
 ```
-if [[ "$1" == "-h" || "$1" == "--help" ]]; then
+if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
     usage
     exit 0
 fi
