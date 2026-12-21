@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 
 usage () {
+echo "Opzioni: -h, --help  Ecco le istruzioni"
 echo "Usare: $0 <target> <start_port> <end_port>"
 echo "Esempio target1: $0 192.168.1.1 20 80"
 echo "Esempio target2: $0 localhost.localdomain 20 80"
-echo "Opzioni: -h, --help  Ecco le istruzioni"
 }
 
 #controlla se il primo argomento passato allo script è una richiesta di aiuto
