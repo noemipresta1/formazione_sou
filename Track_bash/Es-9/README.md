@@ -19,7 +19,8 @@ echo "Opzioni: -h, --help  Ecco le istruzioni"
 ```
 
 **-h / --help:** lanciando lo script seguito dalla richiesta di aiuto da parte dell'utente, viene richiamata la funzione usage che stampa a schermo le info contenute a supporto. <br>
-**"${1:-}"** se lanci lo script senza argomenti (./portscan.sh), $1 non esiste, così set -u farebbe interrompere subito lo script. Scrivendo ${1:-} stai dicendo: "se $1 è indefinito o vuoto, usa una stringa vuota "" al suo posto".
+**"${1:-}"** se lanci lo script senza argomenti la variabile posizionale 1 non esiste e set -u farebbe interrompere subito lo script. <br>
+Scrivendo ${1:-} stai dicendo: "se $1 è indefinito o vuoto, usa una stringa vuota "" al suo posto".
 ```
 if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
     usage
