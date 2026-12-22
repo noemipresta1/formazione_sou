@@ -6,7 +6,13 @@
 
 Questo script in Bash emula un port scanner che utilizza il comando nc (Netcat) per testare porte e connessioni, eseguendo la scansione di un range di porte e mostrando quali di queste sono aperte.
 
-***Funzione `usage()`:*** fornisce un esempio pratico e le opzioni disponibili.
+## Svolgimento
+
+* **Controllo degli errori (`set -uo pipefail`)*** In questo modo viene attivata la modalità di Bash che previene comportamenti imprevisti e gestisce gli *edge case*:
+1. **`-u` (`nounset`):** interrompe lo script se si utilizza una variabile non definita o vuota.
+2. **`-o pipefail`:** Una pipeline restituisce un codice di errore se uno qualsiasi dei comandi concatenati fallisce.```
+
+* **Funzione `usage()`:*** fornisce un esempio pratico e le opzioni disponibili.
 
 ```
 usage () {
@@ -15,35 +21,66 @@ echo "Esempio target1: $0 192.168.1.1 20 80"
 echo "Esempio target2: $0 localhost.localdomain 20 80"
 echo "Opzioni: -h, --help  Ecco le istruzioni"
 }
-
 ```
 
 **-h / --help:** lanciando lo script seguito dalla richiesta di aiuto da parte dell'utente, viene richiamata la funzione usage che stampa a schermo le info contenute a supporto. <br>
 **"${1:-}"** se lanci lo script senza argomenti la variabile posizionale 1 non esiste e set -u farebbe interrompere subito lo script. <br>
 Scrivendo ${1:-} stai dicendo: "se $1 è indefinito o vuoto, usa una stringa vuota "" al suo posto".
+
 ```
 if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
     usage
     exit 0
 fi
 ```
-## Customizzazione
-Possiamo indicare i valori subito dopo il nome dello script, ad esempio:
-
-```
-./portscan.sh 192.168.3.99 20 80
-```
 
 ## Sanificazione 
 La sanificazione dell'input consiste nel verificare che i dati inseriti dall'utente siano sicuri e corretti prima di lanciare lo script, così da interromperne l'esecuzione se i dati non sono validi.
 Senza questi controlli lo script potrebbe generare comportamenti imprevisti.
 
-## Svolgimento
-***controllo il numero di argomenti passati allo script***, ne richiede tre: <br>
+* **controllo il numero di argomenti passati allo script**, ne richiede tre: <br>
 
 ```
 if [ $# -ne 3 ]; then
    echo "Correggi: $0 <IP> <start_port> <end_port>"
+   exit 1
+fi
+```
+
+* **Verifico che l'indirizzo IP o l'hostname sia valido**
+```
+if ! [[ "$target" =~ ^((25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.){3}(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])$ ]] || ! [[ "$target" =~ ^[a-z]+(\.[a-z]+){0,2}$ ]]; then
+   echo "target non valido."
+   exit 1
+fi
+```
+<br>
+
+* **se IP o hostname irraggiungibili**
+
+```
+if ! ping -c 1 -W 1 "$target" > /dev/null 2>&1; then
+    echo "Attenzione: host '$target' irraggiungibile."
+    exit 1
+fi
+```
+* **Verifico il range di porte**
+
+1. Controllo che la porta iniziale e la porta finale contengano solo cifre e che la prima cifra non sia 0:
+
+```
+if ! [[ "$start_port" =~ ^[1-9][0-9]*$ ]] || ! [[ "$end_port" =~ ^[1-9][0-9]*$ ]]; then
+   echo "Attenzione: Le porte devono essere numeri."
+   exit 1
+fi 
+```
+<br>
+
+2. Controllo i limiti delle porte di rete (da 1 a 65535). <br>
+3. Controllo che la porta iniziale non sia > di quella finale. <br>
+```
+if [ "$start_port" -lt 1 ] || [ "$end_port" -gt 65535 ] || [ "$start_port" -gt "$end_port" ]; then
+   echo "Errore: Il range deve essere tra 1 e 65535 e la porta iniziale deve essere <= della finale."
    exit 1
 fi
 ```
@@ -54,50 +91,7 @@ start_port=$2
 end_port=$3 
 ```
 
-***Controllo degli errori (`set -uo pipefail`)*** In questo modo viene attivata la modalità di Bash che previene comportamenti imprevisti e gestisce gli *edge case*:
-* **`-u` (`nounset`):** interrompe lo script se si utilizza una variabile non definita o vuota.
-* **`-o pipefail`:** Una pipeline restituisce un codice di errore se uno qualsiasi dei comandi concatenati fallisce.
-
-
-***Verifico che l'indirizzo IP o l'hostname sia valido***
-```
-if ! [[ "$target" =~ ^((25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.){3}(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])$ ]] || ! [[ "$target" =~ ^[a-z]+(\.[a-z]+){0,2}$ ]]; then
-   echo "target non valido."
-   exit 1
-fi
-```
-<br>
-
-***se IP o hostname irraggiungibili***
-
-```
-if ! ping -c 1 -W 1 "$target" > /dev/null 2>&1; then
-    echo "Attenzione: host '$target' irraggiungibile."
-    exit 1
-fi
-```
-***Verifico il range di porte***
-
-* Controllo che la porta iniziale e la porta finale contengano solo cifre e che la prima cifra non sia 0:
-
-```
-if ! [[ "$start_port" =~ ^[1-9][0-9]*$ ]] || ! [[ "$end_port" =~ ^[1-9][0-9]*$ ]]; then
-   echo "Attenzione: Le porte devono essere numeri."
-   exit 1
-fi 
-```
-<br>
-
-* Controllo i limiti delle porte di rete (da 1 a 65535). <br>
-* Controllo che la porta iniziale non sia > di quella finale. <br>
-```
-if [ "$start_port" -lt 1 ] || [ "$end_port" -gt 65535 ] || [ "$start_port" -gt "$end_port" ]; then
-   echo "Errore: Il range deve essere tra 1 e 65535 e la porta iniziale deve essere <= della finale."
-   exit 1
-fi
-```
-
-***Parte il ciclo for con comando nc per la scansione***
+* **Parte il ciclo for con comando nc per la scansione**
   
 Viene creata la variabile “porta” a cui viene dato il valore iniziale (start port), si avvia un ciclo che parte da questa variabile e incrementa di 1 a ogni giro finché non raggiunge il valore di end port.
 * **Esecuzione parallela (`xargs -P`)** Invece di testare una porta alla volta, lo script utilizza **`xargs -P 50`** per avviare **50 processi in parallelo**. Questo permette di ridurre i tempi di scansione.
