@@ -65,6 +65,15 @@ start_port=$2
 end_port=$3
 
 #utilizzo il ciclo for per la scansione
+#-G 1: timeout di connessione di nc su macOS.
+#xargs: legge i numeri di porta uno dopo l'altro per eseguire il comando che segue.
+#-P 50: dice a xargs di lavorare in parallelo avviando fino a 50 processi insieme per ottimizzare i tempi.
+#-I {} definisce un segnaposto (placeholder) che viene sostituito con ogni input ricevuto dal ciclo.
+#bash -c ': avvia una nuova shell Bash dove esegue il codice incluso nei due apici.
+#_ "$target" {}: passa gli argomenti $target e il numero di porta alla subshell lanciata da bash -c.
+# _ ($0). È un segnaposto che rappresenta il nome dello script;
+# "$target" ($1). Passa l'indirizzo IP o l'hostname dentro la subshell.
+# {} (diventa $2). È il segnaposto di xargs -I {} che viene sostituito con ogni numero di porta corrente.
 
 for (( porta=start_port; porta<=end_port; porta++ )); do
     echo "$porta"
@@ -75,12 +84,4 @@ done | xargs -P 50 -I {} bash -c '
     ' _ "$target" {}
 exit 0
 
-#-G 1: timeout di connessione di nc su macOS.
-#xargs: legge i numeri di porta uno dopo l'altro per eseguire il comando che segue.
-#-P 50: dice a xargs di lavorare in parallelo avviando fino a 50 processi insieme per ottimizzare i tempi.
-#-I {} definisce un segnaposto (placeholder) che viene sostituito con ogni input ricevuto dal ciclo.
-#bash -c ': avvia una nuova shell Bash dove esegue il codice incluso nei due apici.
-#_ "$target" {}: passa gli argomenti $target e il numero di porta alla subshell lanciata da bash -c.
-# _ ($0). È un segnaposto che rappresenta il nome dello script;
-# "$target" ($1). Passa l'indirizzo IP o l'hostname dentro la subshell.
-# {} (diventa $2). È il segnaposto di xargs -I {} che viene sostituito con ogni numero di porta corrente.
+
