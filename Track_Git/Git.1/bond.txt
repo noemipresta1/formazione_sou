@@ -19,6 +19,7 @@ git merge branch_two
 
 #risoluzione conflitto su bond.txt
 #si modifica manualmente il file per rimuovere i marcatori e scegliere il testo definitivo
+vi bond.txt
 git add bond.txt
 git commit -m "Risolto"
 
