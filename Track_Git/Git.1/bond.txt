@@ -18,7 +18,7 @@ git commit -am "Update bond.txt with full name"
 git merge branch_two
 
 #risoluzione conflitto su bond.txt
-#tra git merge branch_two e git add bond.txt si modifica manualmente il file per rimuovere i marcatori e scegliere il testo definitivo
+#si modifica manualmente il file per rimuovere i marcatori e scegliere il testo definitivo
 git add bond.txt
 git commit -m "Risolto"
 
