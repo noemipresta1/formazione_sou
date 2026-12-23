@@ -1,0 +1,1 @@
+## Individuare i comandi necessari per creare un secondo repository remoto oltre a quello principale. Eseguire pull e push puntando ai diversi remote configurati ed effettuare il mirroring completo di un repository A verso un repository B.
